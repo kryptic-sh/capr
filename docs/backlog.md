@@ -2,8 +2,7 @@
 
 What is not done yet, and why.
 
-- **Phases 04 and 05 are not done**: the ratatui pass and adoption, planned in
-  `docs/plan/`.
+- **Phase 05 is not done**: adoption, planned in `docs/plan/`.
 
 ## Adoption notes
 
@@ -74,7 +73,22 @@ What is not done yet, and why.
   exhaustive, so apps can match on it without a wildcard arm; while capr is
   below 1.0, adding `Ansi8` later is a minor bump, which says the same thing.
 
+- **A combined glyph-plus-colour pass** (one `sanitize(buf, glyphs, depth)`, as
+  hrdr's has), which the ratatui plan listed beside the separate passes: not
+  built. gpur calls only `sanitize_glyphs` and tmxr neither pass, so the pair is
+  the API; an app that wants one call writes the two lines itself.
+
 ## Coverage gaps
+
+- **The ratatui pass was not run against a real terminal.** The wide-symbol
+  tests check the cells `Buffer::diff` emits and a `TestBackend`, not the bytes
+  a backend writes. Read in the registry sources: ratatui-crossterm 0.1.2 maps
+  `Gray`, `DarkGray` and `White` to crossterm's `Grey`, `DarkGrey` and `White`,
+  and crossterm 0.29 writes every named colour as `38;5;n` (`Colored`'s
+  `Display`). So under crossterm `Color::Gray` and `Color::Indexed(7)` are the
+  same bytes, and a 16-colour terminal with no `38;5` support still gets
+  `38;5;n` from it, which capr cannot change; the named colours capr gives at
+  `Ansi16` are the base 16 either way.
 
 - **`BASE16`'s xterm default values (`src/palette.rs`) were only partly checked
   against a source on disk.** Indices 1 to 6 match the X11 names red3, green3,

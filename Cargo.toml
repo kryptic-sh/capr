@@ -12,7 +12,14 @@ keywords = ["terminal", "ascii", "unicode", "color", "tui"]
 categories = ["command-line-interface"]
 
 [dependencies]
+ratatui-core = { version = "0.1.2", optional = true }
 unicode-width = "0.2.3"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+ratatui = ["dep:ratatui-core", "ratatui-core/underline-color"]
 
 [lints.clippy]
 or_fun_call = "deny"

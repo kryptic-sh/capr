@@ -56,3 +56,26 @@ All notable changes to this project are documented here. The format follows
   `colour_256to16` table) and `xterm_rgb(index)`, the RGB xterm gives every
   palette index: its default base 16, the 6x6x6 cube and the grey ramp. All
   three are total over `u8`.
+- A `ratatui` feature (on `ratatui-core`, with its `underline-color` feature),
+  for a pass over a drawn `Buffer` as the last step of an app's draw. The crate
+  builds with no dependency beyond `unicode-width` without it.
+- `sanitize_glyphs(buf, glyphs, extra)`, which runs every cell's symbol through
+  `sanitize_symbol` and returns before touching a cell for `Glyphs::Unicode`. A
+  symbol it returns unchanged is left alone, a symbol that maps to nothing is
+  written as `" "`, and a wide symbol becomes one ASCII character per cell it
+  covered (`🔑` over two cells is `*` then a space). A cell with
+  `CellDiffOption::Skip`, `CellDiffOption::ForcedWidth` or the legacy `skip`
+  flag (with no other diff option) belongs to an external renderer (an image, a
+  hyperlink) and is left alone, with the cells a forced width covers. Colours
+  and modifiers are never touched.
+- `map_colors(buf, depth)`, which lowers every cell's foreground, background and
+  underline colour with `map_color` and never touches symbols or modifiers; it
+  returns at once for `ColorDepth::TrueColor`. What a background means at
+  `ColorDepth::None` (such as marking a selection with `REVERSED`) is left to
+  the app.
+- `map_color(color, depth)`, the same lowering for one `ratatui` `Color`: RGB
+  becomes an indexed colour at `Ansi256`, and at `Ansi16` the named colour of
+  its base index (`Gray` for 7, `DarkGray` for 8, `White` for 15), never
+  `Color::Indexed`; every colour becomes `Color::Reset` at `None`. How a named
+  colour reaches the terminal is the backend's choice (crossterm writes `38;5;n`
+  for them).

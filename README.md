@@ -15,8 +15,10 @@ with `FromStr`) resolved from `TERM` and the locale into `Glyphs`, and
 `sanitize_symbol`, which rewrites one drawn symbol as ASCII of exactly the same
 width. Colour: `ColorMode` (`auto`, `always`, `256`, `16`, `never`) resolved
 from the environment into a `ColorDepth`, and the palette maths `nearest_256`,
-`nearest_16` and `xterm_rgb`. Planned: a pass over a ratatui `Buffer` behind a
-`ratatui` feature; see [docs/plan](docs/plan/00-index.md).
+`nearest_16` and `xterm_rgb`. Behind the `ratatui` feature (on `ratatui-core`):
+`sanitize_glyphs` and `map_colors`, passes over a drawn `Buffer`, and
+`map_color` for a single colour. Planned: adoption by hjkl, tmxr, gpur and hrdr;
+see [docs/plan](docs/plan/00-index.md).
 
 ## Usage
 
@@ -39,6 +41,22 @@ fn main() -> Result<(), ParseModeError> {
     }
     Ok(())
 }
+```
+
+## Ratatui
+
+With `features = ["ratatui"]`, run the passes as the last step of a draw. The
+glyph pass and the colour pass are separate, so an app that quantises colours
+itself calls only `sanitize_glyphs`; `map_color` lowers a colour drawn outside a
+`Buffer`.
+
+```toml
+capr = { version = "0.1", features = ["ratatui"] }
+```
+
+```rust,ignore
+capr::sanitize_glyphs(frame.buffer_mut(), glyphs, &[]);
+capr::map_colors(frame.buffer_mut(), depth);
 ```
 
 ## License
