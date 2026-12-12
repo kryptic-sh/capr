@@ -7,7 +7,6 @@ rust-version = "1.95"
 license = "MIT"
 description = "Terminal capability detection (Unicode or ASCII glyphs, colour depth) with a width-preserving ASCII fallback"
 repository = "https://github.com/kryptic-sh/capr"
-homepage = "https://github.com/kryptic-sh/capr"
 readme = "README.md"
 keywords = ["terminal", "ascii", "unicode", "color", "tui"]
 categories = ["command-line-interface"]
