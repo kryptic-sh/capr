@@ -3,8 +3,8 @@
 After capr 0.1.0 is published, each app moves onto it in its own repo, tested
 there, in this order:
 
-1. **tmxr**: `sanitize_symbol` over the cells it encodes, and the colour maths
-   it already has (`nearest_256`, `nearest_16`) replaced by capr's.
+1. **tmxr**: done (tmxr `b1e3362`, CI green on all three OSes); no auto-rule
+   test disagreed with capr's.
 2. **gpur**: its parked `wip/ascii-mode` branch, with `src/glyphs.rs` replaced
    by capr (the glyph pass and `sanitize_symbol` for `--once`); its settings,
    precedence and app-only rules stay in gpur. Its `␣` and `■` extras are in the

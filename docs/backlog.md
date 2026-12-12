@@ -44,6 +44,16 @@ What is not done yet, and why.
   it adopts capr, and so do the colour changes above that apply to it (a
   numbered VT `TERM` giving no colour, and the new truecolour hints).
 
+- **An app that encodes cells itself, not through ratatui's backend, has to
+  track symbol width.** tmxr hit this adopting capr: ratatui's `Buffer::diff`
+  emits the trailing cell after a VS16 emoji (`❤️`), so an encoder that writes
+  every cell it is given drifts a column when the emoji becomes
+  `sanitize_symbol`'s two ASCII characters, and erases the emoji in Unicode
+  mode. tmxr skips the cells that lie under the symbol it just wrote and clears
+  the emoji's width with spaces before drawing it. `sanitize_glyphs` is not
+  affected, since every cell it writes is one column wide; this is for apps that
+  call `sanitize_symbol` at encode time.
+
 ## Decisions for the owner
 
 - **One settings spelling across the apps**, proposed by gpur: config keys
