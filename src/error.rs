@@ -3,7 +3,8 @@
 use std::fmt;
 
 /// A configured mode that is not one of its valid spellings, returned by
-/// [`GlyphMode`](crate::GlyphMode)'s [`FromStr`](std::str::FromStr).
+/// [`GlyphMode`](crate::GlyphMode)'s and [`ColorMode`](crate::ColorMode)'s
+/// [`FromStr`](std::str::FromStr).
 ///
 /// The message names the setting and the rejected value and lists the valid
 /// ones, so an app can show it to the user as it is:

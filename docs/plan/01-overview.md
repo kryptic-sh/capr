@@ -42,8 +42,8 @@ Settled with tmxr and gpur:
 
 - An **unset `TERM` gives `Ansi256` colour** (hrdr gave `Ansi16`).
 - **`WT_SESSION` counts only when non-empty.**
-- The **truecolour `TERM` and `TERM_PROGRAM` lists** in
-  [03-colour.md](03-colour.md).
+- The **truecolour `TERM` and `TERM_PROGRAM` lists**, as the `ColorMode`
+  documentation gives them.
 - Mode parsing is **`FromStr` with an error that lists the valid values**
   (`ParseModeError`), never a silent fall back to `auto` on a typo, and there is
   no `from_config`.

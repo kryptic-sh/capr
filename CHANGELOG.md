@@ -37,3 +37,22 @@ All notable changes to this project are documented here. The format follows
   symbol is skipped. Unicode and already-ASCII symbols are returned borrowed and
   unchanged, and so is any replacement that needs no padding, an `extra` one
   included.
+- `ColorMode` (`Auto`, `Always`, `Ansi256`, `Ansi16`, `Never`; `Auto` is the
+  default) and its `FromStr`, which accepts `auto`, `always`, `256`, `16` and
+  `never`, trimmed and case-insensitively, and rejects anything else with a
+  `ParseModeError`
+  (`invalid color mode "x": expected auto, always, 256, 16 or never`).
+- `ColorMode::resolve` and `ColorMode::resolve_with`, returning a `ColorDepth`
+  (`TrueColor`, `Ansi256`, `Ansi16`, `None`). An explicit mode ignores the
+  environment, `NO_COLOR` included. `Auto` gives no colour for a non-empty
+  `NO_COLOR` (a value that is not UTF-8 counts), `TERM=dumb` or a numbered DEC
+  VT; then truecolour for `COLORTERM` `truecolor` or `24bit`, a non-empty
+  `WT_SESSION`, a `TERM` containing `-direct`, `truecolor`, `24bit`, `kitty`,
+  `alacritty`, `wezterm`, `ghostty` or `foot`, or a `TERM_PROGRAM` of exactly
+  `iTerm.app`, `WezTerm`, `ghostty` or `vscode`; then 16 colours for
+  `TERM=linux`; then 256 for a `TERM` containing `256col` or an unset or empty
+  `TERM`; otherwise 16.
+- `nearest_256(r, g, b)` (tmux's `colour_find_rgb`), `nearest_16(index)` (tmux's
+  `colour_256to16` table) and `xterm_rgb(index)`, the RGB xterm gives every
+  palette index: its default base 16, the 6x6x6 cube and the grey ramp. All
+  three are total over `u8`.

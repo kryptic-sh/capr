@@ -2,8 +2,8 @@
 
 What is not done yet, and why.
 
-- **Phases 03 to 05 are not done**: colour, the ratatui pass and adoption,
-  planned in `docs/plan/`.
+- **Phases 04 and 05 are not done**: the ratatui pass and adoption, planned in
+  `docs/plan/`.
 
 ## Adoption notes
 
@@ -20,6 +20,14 @@ What is not done yet, and why.
   - A bare codeset (`LC_CTYPE=UTF-8`, as macOS sets it and ssh forwards it) now
     gives Unicode; hrdr's `codeset_is_utf8` needed a `.` and gave ASCII.
   - An unset `TERM` gives `Ansi256` colour; hrdr gave `Ansi16`.
+  - A numbered VT `TERM` (`vt100`, `vt220-8bit`) now gives no colour; hrdr gave
+    `Ansi16`.
+  - `foot` in `TERM`, and a `TERM_PROGRAM` of exactly `iTerm.app`, `WezTerm`,
+    `ghostty` or `vscode`, are new truecolour hints.
+  - Lowered colours differ. hrdr reduced to 16 by nearest RGB over its VGA-style
+    table, and to 256 with hudr's `rgb_to_ansi256`, which skips indices 16 to
+    21; capr uses tmux's `colour_find_rgb` and `colour_256to16`, so the same RGB
+    can land on a different index.
 
   hrdr's own spinner frames (`⠹ ⢸ ⣰ ⣤ ⣆ ⡇ ⠏ ⠛` → `| / - \ | / - \`) move to
   hrdr's `extra` slice, because capr's base table maps the common dots spinner
@@ -34,7 +42,8 @@ What is not done yet, and why.
   it to `?` and dropped it at the source. gpur's detection matches hrdr's, so
   the same glyph behaviour changes listed for hrdr (`TERM=linux`, numbered VT
   `TERM`s and a bare `UTF-8` codeset) each need a line in gpur's changelog when
-  it adopts capr.
+  it adopts capr, and so do the colour changes above that apply to it (a
+  numbered VT `TERM` giving no colour, and the new truecolour hints).
 
 ## Decisions for the owner
 
@@ -60,8 +69,19 @@ What is not done yet, and why.
   and its shape depends on the settings spelling above. Each app keeps its own
   until that is decided.
 
+- **A non-exhaustive `ColorDepth`** (`#[non_exhaustive]`, so an `Ansi8` could be
+  added without breaking callers): declined. Like slice 1's enums it stays
+  exhaustive, so apps can match on it without a wildcard arm; while capr is
+  below 1.0, adding `Ansi8` later is a minor bump, which says the same thing.
+
 ## Coverage gaps
 
+- **`BASE16`'s xterm default values (`src/palette.rs`) were only partly checked
+  against a source on disk.** Indices 1 to 6 match the X11 names red3, green3,
+  yellow3, blue2, magenta3 and cyan3 in tmxr's `x11_colours.rs` table, and `e5`
+  and `7f` follow the X11 `grayN` formula. Which name each index uses, and
+  `5c5cff` for index 12, come from memory, with no xterm source or app-defaults
+  file on disk.
 - **The Windows "no locale → Unicode" path has not been run on a Windows
   machine.** The test injects an empty environment; CI's windows-latest runs the
   same pure tests, not a real console.

@@ -11,18 +11,30 @@
 //! no-op in Unicode, and in ASCII an ASCII string exactly as many cells wide as
 //! the symbol it replaces, so a cell grid and a terminal's cursor stay in step.
 //!
-//! Detection is a pure function over an injected environment
-//! ([`GlyphMode::resolve_with`]), so every rule is testable without touching
-//! the process environment and without querying the terminal.
+//! # Colour
+//!
+//! [`ColorMode`] (`auto`, `always`, `256`, `16` or `never`) resolves to the
+//! [`ColorDepth`] a terminal takes, from `NO_COLOR`, `TERM`, `COLORTERM` and a
+//! few terminal-specific variables. [`nearest_256`], [`nearest_16`] and
+//! [`xterm_rgb`] are the palette maths for lowering an RGB colour to that depth.
+//!
+//! Detection, glyphs and colour alike, is a pure function over an injected
+//! environment ([`GlyphMode::resolve_with`], [`ColorMode::resolve_with`]), so
+//! every rule is testable without touching the process environment and without
+//! querying the terminal.
 
 mod ascii;
+mod color;
 mod env;
 mod error;
 mod glyphs;
+mod palette;
 
 pub use ascii::sanitize_symbol;
+pub use color::{ColorDepth, ColorMode};
 pub use error::ParseModeError;
 pub use glyphs::{GlyphMode, Glyphs};
+pub use palette::{nearest_16, nearest_256, xterm_rgb};
 
 /// The README's examples, compiled and run as doctests.
 #[cfg(doctest)]
