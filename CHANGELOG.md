@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- CI and the release run on the shared actions of kryptic-sh/actions. New
+  checks: cargo-machete (unused dependencies) and cargo-audit. A `v*` tag is
+  checked against `Cargo.toml`'s version and the changelog before anything is
+  published, the GitHub Release is made from the changelog's section for the tag
+  (a hyphenated tag is a prerelease), and crates.io comes after it, with a check
+  that the version is listed. Every push to main rehearses the release in
+  dry-run.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

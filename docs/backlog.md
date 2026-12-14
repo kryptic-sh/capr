@@ -4,6 +4,13 @@ What is not done yet, and why.
 
 - **Phase 05 is not done**: adoption, planned in `docs/plan/`.
 
+- **The release through the shared actions is unverified until the next tag.**
+  `.github/workflows/ci.yml` publishes through kryptic-sh/actions, which no capr
+  tag has gone through yet. `publish-crates` needs a `release` environment
+  restricted to `v*` tags and holding `CARGO_REGISTRY_TOKEN`. The environment
+  and its tag policy exist (created 2026-12-14); the secret is not set there
+  yet, and until it is, the org secret is what `publish-crates` reads.
+
 ## Adoption notes
 
 - **hrdr moves onto capr once 0.1.0 is published.** `GlyphMode`, `Glyphs` and
