@@ -40,65 +40,72 @@ concurrency:
     github.ref_type == 'branch') }}
 
 jobs:
-  fmt:
-    name: cargo fmt --check
+  # Clippy and the tests run in one job per OS, because macOS runners are
+  # scarce. This one also holds the checks no OS changes (fmt, deny, audit,
+  # machete). rust-checks carries on past a failed check and names the failed
+  # ones at its end; the step after it runs whenever its setup succeeded, so
+  # one failure does not hide another. Clippy runs with the default features,
+  # then with all of them; the tests with all of them, then with the default
+  # ones.
+  linux:
+    name: Linux (fmt, clippy, deny, audit, machete, tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      # The repository ignores Cargo.lock, which cargo-audit and `--locked`
+      # read, so one is generated first, from the newest releases the
+      # manifest allows. The runner's own cargo does it.
+      - &lockfile
+        run: cargo generate-lockfile
+      - id: checks
+        uses: kryptic-sh/actions/rust-checks@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
-          components: rustfmt
-          cache: 'false'
-      - run: cargo fmt --all -- --check
+          fmt: 'true'
+          audit: 'true'
+          deny: 'true'
+          machete: 'true'
+          all-features: 'true'
+          nextest-args: --no-fail-fast
+          clippy-feature-sets: |
+            --all-features
+      # Without the ratatui feature too: its code and tests are cfg'd out.
+      - &default-tests
+        name: cargo test (default features)
+        if: ${{ !cancelled() && steps.checks.outputs.setup-ok == 'true' }}
+        shell: bash
+        run: cargo test --locked
 
-  clippy:
-    name: cargo clippy ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  # The `linux` job's clippy runs and tests, on Windows.
+  windows:
+    name: Windows (clippy, tests)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - *lockfile
+      - id: checks
+        uses: kryptic-sh/actions/rust-checks@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
-          components: clippy
-      - run: cargo clippy --all-targets --all-features -- -D warnings
-      - run: cargo clippy --all-targets -- -D warnings
+          all-features: 'true'
+          nextest-args: --no-fail-fast
+          clippy-feature-sets: |
+            --all-features
+      - *default-tests
 
-  test:
-    name: cargo test ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  # The `linux` job's clippy runs and tests, on macOS.
+  macos:
+    name: macOS (clippy, tests)
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-      - run: cargo test --all-features
-      - run: cargo test
-
-  machete:
-    name: cargo-machete (unused deps)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/machete@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-
-  deny:
-    name: cargo-deny
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/cargo-deny@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-
-  audit:
-    name: cargo-audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/cargo-audit@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - *lockfile
+      - id: checks
+        uses: kryptic-sh/actions/rust-checks@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+        with:
+          all-features: 'true'
+          nextest-args: --no-fail-fast
+          clippy-feature-sets: |
+            --all-features
+      - *default-tests
 
   # Packaged and built as crates.io would take it, on every push, so a tag
   # never finds a packaging error first.
@@ -150,7 +157,7 @@ jobs:
 
   github-release:
     name: GitHub release
-    needs: [preflight, fmt, clippy, test, machete, deny, audit, package]
+    needs: [preflight, linux, windows, macos, package]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -164,18 +171,7 @@ jobs:
 
   publish-crates:
     name: Publish to crates.io
-    needs:
-      [
-        preflight,
-        fmt,
-        clippy,
-        test,
-        machete,
-        deny,
-        audit,
-        package,
-        github-release,
-      ]
+    needs: [preflight, linux, windows, macos, package, github-release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -230,7 +226,7 @@ jobs:
     if:
       github.event_name != 'pull_request' && !startsWith(github.ref,
       'refs/tags/v')
-    needs: [fmt, clippy, test, deny]
+    needs: [linux, windows, macos]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -259,7 +255,7 @@ jobs:
   # every check job must succeed.
   ci-result:
     name: CI result
-    needs: [fmt, clippy, test, machete, deny, audit, package, rehearse-release]
+    needs: [linux, windows, macos, package, rehearse-release]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -277,12 +273,9 @@ jobs:
     needs:
       [
         preflight,
-        fmt,
-        clippy,
-        test,
-        machete,
-        deny,
-        audit,
+        linux,
+        windows,
+        macos,
         package,
         github-release,
         publish-crates,
