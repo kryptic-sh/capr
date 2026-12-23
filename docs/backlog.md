@@ -11,6 +11,21 @@ What is not done yet, and why.
   and its tag policy exist (created 2026-12-14); the secret is not set there
   yet, and until it is, the org secret is what `publish-crates` reads.
 
+## Write a refactor plan: file sizes, seams and names (asked by the owner, 2026-12-23)
+
+`AGENTS.md` now carries the org-wide rules on file size, seams, splitting and
+naming. Write the plan that brings this repo in line with them, as
+`docs/plan/NN-file-splits.md`, listed in `docs/plan/00-index.md`. No split
+starts before the plan is reviewed.
+
+No file is past the limits at `7ab448f`, and tests are already in
+`<module>/tests.rs`: the largest production files are `src/ascii.rs` (195
+lines), `src/buffer.rs` (193) and `src/color.rs` (162). So the plan may find
+nothing to split.
+
+Still to check: a second responsibility in any file, long functions to cut at
+their steps, and names of constants, tests and modules against the naming rules.
+
 ## Adoption notes
 
 - **hrdr moves onto capr once 0.1.0 is published.** `GlyphMode`, `Glyphs` and
@@ -77,6 +92,12 @@ What is not done yet, and why.
   example a `needs_bold_for_bright` helper), asked for by gpur for `TERM=linux`.
   Not in the agreed 0.1.0 API, which has four depths; `TERM=linux` resolves to
   `Ansi16`.
+
+- **`README.md` lists all app adoption as planned**, while
+  `docs/plan/05-adoption.md` marks tmxr done.
+- **CI never checks `rust-version`** (`Cargo.toml`): its jobs run on stable.
+- **The published crate carries `docs/`, and will carry `AGENTS.md`**:
+  `Cargo.toml` has no `exclude` or `include`.
 
 ## Considered and declined
 
