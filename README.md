@@ -17,8 +17,8 @@ width. Colour: `ColorMode` (`auto`, `always`, `256`, `16`, `never`) resolved
 from the environment into a `ColorDepth`, and the palette maths `nearest_256`,
 `nearest_16` and `xterm_rgb`. Behind the `ratatui` feature (on `ratatui-core`):
 `sanitize_glyphs` and `map_colors`, passes over a drawn `Buffer`, and
-`map_color` for a single colour. Planned: adoption by hjkl, tmxr, gpur and hrdr;
-see [docs/plan](docs/plan/00-index.md).
+`map_color` for a single colour. hjkl, tmxr, gpur and hrdr use it;
+[docs/design.md](docs/design.md) says which parts each takes.
 
 ## Usage
 

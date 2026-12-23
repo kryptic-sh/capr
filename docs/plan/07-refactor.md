@@ -47,7 +47,8 @@ don't apply:
 - **C-COMMON-TRAITS:** no `Display` on the two modes (slice 6).
 - **C-CRATE-DOC, C-EXAMPLE:** no crate example, and only `ParseModeError` has
   one (slice 8).
-- **C-SERDE:** an open decision in the backlog.
+- **C-SERDE:** part of an
+  [open decision](../backlog/one-settings-spelling-across-apps.md).
 - **C-METHOD, C-VALIDATE:** left, see below.
 
 ## Slices, in build order
@@ -99,8 +100,13 @@ slice 8, so CI checks the new docs.
    using `resolve_with`, not the process environment. Proof: `cargo test --doc`
    with and without the feature. Must not break: the README doctests.
 9. **Package:** `exclude = ["/AGENTS.md", "/docs/", "/.github/"]` in
-   `Cargo.toml`, and delete the backlog entry about it. Proof:
-   `cargo package --list` before and after, and `cargo publish --dry-run`.
+   `Cargo.toml`, which has neither `exclude` nor `include`, so the package takes
+   them. Proof: `cargo package --list` before and after, and
+   `cargo publish --dry-run`.
+10. **The module doc of `buffer.rs`**, after slice 1, in a commit of its own: it
+    says tmxr lowers colours with `map_color`, but tmxr does not enable the
+    `ratatui` feature and calls `nearest_256` and `nearest_16` in its own
+    `sgr_colour`. Proof: read against tmxr's `backend.rs`.
 
 ## What breaks silently here
 
@@ -115,8 +121,7 @@ slice 8, so CI checks the new docs.
 
 Per slice, the Linux commands in `AGENTS.md`'s project section. Only CI proves
 Windows and macOS; it skips branch pushes, so open a pull request or start it by
-hand. No open pull request or other branch at `986aa34`, and plans 05 and 06
-touch none of these files.
+hand. No open pull request or other branch at `986aa34`.
 
 ## Left alone
 
@@ -125,8 +130,3 @@ touch none of these files.
   would change the apps for no gain.
 - **`sanitize_symbol` reads the first scalar only** (C-VALIDATE): enforcing one
   grapheme needs a new dependency.
-
-## Decisions for the owner
-
-1. **`Display` (slice 6)?** Options: add it, or decline it and keep slice 5.
-   Recommendation: add it. tmxr can use it, and it is additive.
