@@ -7,12 +7,12 @@ Who uses capr, what it leaves to them, and what was declined.
 All four resolve the glyph set through `GlyphMode`.
 
 - **hjkl** (editor): the glyph pass, `sanitize_glyphs`. Its
-  [colour half is still open](backlog/adopt-colour-in-gpur-and-hjkl.md).
+  [colour half is still open](https://github.com/kryptic-sh/hjkl/blob/main/docs/backlog/colour-depth-capr.md).
 - **hrdr**: glyphs and colour, both `Buffer` passes, with its own `extra`
   entries for its spinner frames and `░`.
 - **gpur** (GPU monitor): the glyph pass for its frame, and `sanitize_symbol`
   for its plain-text `--once` output, one `char` at a time. It still
-  [detects and lowers colour itself](backlog/adopt-colour-in-gpur-and-hjkl.md).
+  [detects and lowers colour itself](https://github.com/kryptic-sh/gpur/blob/main/docs/backlog/capr-colour.md).
 - **tmxr** (terminal multiplexer): no `ratatui` feature. Its buffer is its diff
   state and is never mutated, so it calls `sanitize_symbol` on each cell as it
   encodes it (and on each `char` of the window title), and lowers colours with

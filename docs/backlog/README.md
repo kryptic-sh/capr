@@ -8,10 +8,6 @@ deletes its file and its line.
 
 - [One settings spelling across the apps](one-settings-spelling-across-apps.md)
 
-## Apps
-
-- [Adopt capr's colour half in gpur and hjkl](adopt-colour-in-gpur-and-hjkl.md)
-
 ## Glyphs and colour
 
 - [An 8-colour depth](ansi8-depth.md)
