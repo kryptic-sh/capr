@@ -2,7 +2,10 @@
 
 What is not done yet, and why.
 
-- **Phase 05 is not done**: adoption, planned in `docs/plan/`.
+- **Phase 05 stays open for colour**: hjkl has not adopted capr's colour half,
+  and gpur still detects and lowers colour itself (`src/theme.rs`). When gpur
+  adopts it, a numbered VT `TERM` will give no colour; its changelog should say
+  so.
 
 - **The release through the shared actions is unverified until the next tag.**
   `.github/workflows/ci.yml` publishes through kryptic-sh/actions, which no capr
@@ -11,60 +14,11 @@ What is not done yet, and why.
   and its tag policy exist (created 2026-12-14); the secret is not set there
   yet, and until it is, the org secret is what `publish-crates` reads.
 
-## Write a refactor plan: file sizes, seams and names (asked by the owner, 2026-12-23)
-
-`AGENTS.md` now carries the org-wide rules on file size, seams, splitting and
-naming. Write the plan that brings this repo in line with them, as
-`docs/plan/NN-file-splits.md`, listed in `docs/plan/00-index.md`. No split
-starts before the plan is reviewed.
-
-No file is past the limits at `7ab448f`, and tests are already in
-`<module>/tests.rs`: the largest production files are `src/ascii.rs` (195
-lines), `src/buffer.rs` (193) and `src/color.rs` (162). So the plan may find
-nothing to split.
-
-Still to check: a second responsibility in any file, long functions to cut at
-their steps, and names of constants, tests and modules against the naming rules.
-
 ## Adoption notes
 
-- **hrdr moves onto capr once 0.1.0 is published.** `GlyphMode`, `Glyphs` and
-  the detection in `crates/hrdr-app/src/display.rs`, and the table, ranges and
-  grapheme rule in `crates/hrdr-tui/src/glyphs.rs`, are replaced by capr's.
-  These behaviour changes come with capr's rules, and each needs a line in
-  hrdr's changelog:
-  - `TERM=linux` now gives ASCII before the locale is read; hrdr gave Unicode on
-    `TERM=linux` with a UTF-8 locale.
-  - A numbered VT `TERM`, suffixed ones included (`vt100`, `vt220`, `vt100-am`),
-    now gives ASCII before the locale is read; hrdr read the locale and gave
-    Unicode under a UTF-8 one.
-  - A bare codeset (`LC_CTYPE=UTF-8`, as macOS sets it and ssh forwards it) now
-    gives Unicode; hrdr's `codeset_is_utf8` needed a `.` and gave ASCII.
-  - An unset `TERM` gives `Ansi256` colour; hrdr gave `Ansi16`.
-  - A numbered VT `TERM` (`vt100`, `vt220-8bit`) now gives no colour; hrdr gave
-    `Ansi16`.
-  - `foot` in `TERM`, and a `TERM_PROGRAM` of exactly `iTerm.app`, `WezTerm`,
-    `ghostty` or `vscode`, are new truecolour hints.
-  - Lowered colours differ. hrdr reduced to 16 by nearest RGB over its VGA-style
-    table, and to 256 with hudr's `rgb_to_ansi256`, which skips indices 16 to
-    21; capr uses tmux's `colour_find_rgb` and `colour_256to16`, so the same RGB
-    can land on a different index.
-
-  hrdr's own spinner frames (`⠹ ⢸ ⣰ ⣤ ⣆ ⡇ ⠏ ⠛` → `| / - \ | / - \`) move to
-  hrdr's `extra` slice, because capr's base table maps the common dots spinner
-  instead, and `⠹` and `⠏` are in both with different replacements. Without the
-  extras hrdr's frames still read, as the braille range's `|`. hrdr's session
-  was offline when capr was built, so none of this has been agreed with it.
-
-- **gpur's own extras (`␣` → `_`, `■` → `#`) are in the base table**, because
-  tmxr maps pane content (which can be gpur's frame) through the base table
-  alone; gpur can drop them from its `extra` slice. gpur's degree sign `°` maps
-  to `'` in the base table, where gpur's parked branch (`wip/ascii-mode`) mapped
-  it to `?` and dropped it at the source. gpur's detection matches hrdr's, so
-  the same glyph behaviour changes listed for hrdr (`TERM=linux`, numbered VT
-  `TERM`s and a bare `UTF-8` codeset) each need a line in gpur's changelog when
-  it adopts capr, and so do the colour changes above that apply to it (a
-  numbered VT `TERM` giving no colour, and the new truecolour hints).
+- **gpur's glyphs `␣` → `_` and `■` → `#` are in the base table**, because tmxr
+  maps pane content (which can be gpur's frame) through the base table alone.
+  gpur's degree sign `°` maps to `'` there.
 
 - **An app that encodes cells itself, not through ratatui's backend, has to
   track symbol width.** tmxr hit this adopting capr: ratatui's `Buffer::diff`
@@ -93,11 +47,20 @@ their steps, and names of constants, tests and modules against the naming rules.
   Not in the agreed 0.1.0 API, which has four depths; `TERM=linux` resolves to
   `Ansi16`.
 
-- **`README.md` lists all app adoption as planned**, while
-  `docs/plan/05-adoption.md` marks tmxr done.
+- **`README.md` and `docs/plan/05-adoption.md` are stale.** They list adoption
+  as planned, but gpur v0.14.0, hjkl v0.48.0, hrdr v0.29.0 and tmxr v0.18.0 were
+  released with capr. `05-adoption.md` also points at hrdr notes under Adoption
+  notes, which are deleted. The colour halves still open are listed above.
+
+- **Two docs misstate how an app calls capr.** The module doc of `src/buffer.rs`
+  says tmxr lowers colours with `map_color`; tmxr does not enable the `ratatui`
+  feature and calls `nearest_256` and `nearest_16` in its own `sgr_colour`.
+  `docs/plan/01-overview.md` says gpur feeds `--once` to `sanitize_symbol`
+  grapheme by grapheme; gpur's `ascii_text` feeds it one `char` at a time.
 - **CI never checks `rust-version`** (`Cargo.toml`): its jobs run on stable.
 - **The published crate carries `docs/`, and will carry `AGENTS.md`**:
-  `Cargo.toml` has no `exclude` or `include`.
+  `Cargo.toml` has no `exclude` or `include`. Slice 9 of
+  `docs/plan/07-refactor.md`.
 
 ## Considered and declined
 

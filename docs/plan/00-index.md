@@ -17,3 +17,4 @@ pass builds on both; adoption starts once 0.1.0 is published.
 | 04  | Ratatui pass                                 | The `Buffer` pass behind the `ratatui` feature                      | done        |
 | 05  | [05-adoption.md](05-adoption.md)             | Moving tmxr, gpur, hjkl and hrdr onto capr after 0.1.0 is published | planned     |
 | 06  | [06-ci-and-release.md](06-ci-and-release.md) | CI and release on the shared kryptic-sh/actions                     | in progress |
+| 07  | [07-refactor.md](07-refactor.md)             | Org rules and Rust API Guidelines: split, names, idiom, docs        | planned     |
