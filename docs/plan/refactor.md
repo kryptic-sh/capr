@@ -1,4 +1,4 @@
-# 07 — Refactor: org rules and API guidelines
+# Refactor: org rules and API guidelines
 
 Status: **planned** (2026-12-23), asked by the owner. Nothing is done. The rules
 are in [AGENTS.md](../../AGENTS.md).
