@@ -15,10 +15,20 @@
 //!
 //! [`map_color`] is also public for a colour an app emits outside a `Buffer`.
 
-use ratatui_core::buffer::{Buffer, Cell, CellDiffOption};
+use ratatui_core::buffer::{
+    Buffer,
+    Cell,
+    CellDiffOption,
+};
 use ratatui_core::style::Color;
 
-use crate::{ColorDepth, Glyphs, nearest_16, nearest_256, sanitize_symbol};
+use crate::{
+    ColorDepth,
+    Glyphs,
+    nearest_16,
+    nearest_256,
+    sanitize_symbol,
+};
 
 /// The ratatui colour for each base-16 palette index, in index order.
 ///

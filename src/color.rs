@@ -5,7 +5,10 @@ use std::ffi::OsString;
 use std::str::FromStr;
 
 use crate::ParseModeError;
-use crate::env::{env_nonempty, term_is_numbered_vt};
+use crate::env::{
+    env_nonempty,
+    term_is_numbered_vt,
+};
 
 /// The setting a [`ColorMode`] is, as [`ParseModeError`] names it.
 const SETTING: &str = "color mode";

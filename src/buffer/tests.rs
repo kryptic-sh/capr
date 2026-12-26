@@ -1,9 +1,21 @@
 use ratatui_core::backend::TestBackend;
-use ratatui_core::buffer::{Cell, CellDiffOption};
-use ratatui_core::layout::{Position, Rect};
-use ratatui_core::style::{Modifier, Style};
+use ratatui_core::buffer::{
+    Cell,
+    CellDiffOption,
+};
+use ratatui_core::layout::{
+    Position,
+    Rect,
+};
+use ratatui_core::style::{
+    Modifier,
+    Style,
+};
 use ratatui_core::terminal::Terminal;
-use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+use unicode_width::{
+    UnicodeWidthChar,
+    UnicodeWidthStr,
+};
 
 use super::*;
 

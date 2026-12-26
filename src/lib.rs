@@ -41,11 +41,25 @@ mod palette;
 
 pub use ascii::sanitize_symbol;
 #[cfg(feature = "ratatui")]
-pub use buffer::{map_color, map_colors, sanitize_glyphs};
-pub use color::{ColorDepth, ColorMode};
+pub use buffer::{
+    map_color,
+    map_colors,
+    sanitize_glyphs,
+};
+pub use color::{
+    ColorDepth,
+    ColorMode,
+};
 pub use error::ParseModeError;
-pub use glyphs::{GlyphMode, Glyphs};
-pub use palette::{nearest_16, nearest_256, xterm_rgb};
+pub use glyphs::{
+    GlyphMode,
+    Glyphs,
+};
+pub use palette::{
+    nearest_16,
+    nearest_256,
+    xterm_rgb,
+};
 
 /// The README's examples, compiled and run as doctests.
 #[cfg(doctest)]
